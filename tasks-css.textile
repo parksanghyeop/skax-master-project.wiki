@@ -305,10 +305,32 @@
   padding: 6px 2px 10px;
   scroll-snap-type: x proximity;                   /* 모바일 가로 스와이프 시 컬럼 단위로 착 붙음 */
 }
+/* 컬럼 폭: 고정 18rem 대신 화면에 맞춰 늘고 줄어듦 (좁으면 13rem까지, 넓으면 24rem까지) */
 .block-language-tasks .tasks-columns-column {
+  flex: 1 1 0;
+  min-width: var(--tq-col-min, 13rem);
+  max-width: var(--tq-col-max, 24rem);
   padding: 0 8px 8px;
   border-radius: var(--tq-radius);
   scroll-snap-align: start;
+}
+/* 좁은 컬럼 안 카드: 여백과 글자 조금 줄임 */
+.block-language-tasks .tasks-columns-column .tasks-list-text > .task-description {
+  font-size: .95em;
+}
+.block-language-tasks .tasks-columns-column li.plugin-tasks-list-item > .task-extras {
+  padding-inline-start: calc(var(--checkbox-size, 16px) + 8px);
+}
+.block-language-tasks .tasks-columns-column .task-extras > .tasks-backlink {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.block-language-tasks .tasks-columns-column .task-extras > .tasks-backlink > a.internal-link {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .block-language-tasks .tasks-columns-column > .tasks-group-heading {
   margin: 10px 2px 10px;
@@ -324,18 +346,65 @@
 .block-language-tasks .tasks-columns-column.tasks-columns-column-current-drop-target {
   box-shadow: 0 0 0 2px var(--interactive-accent);
 }
-/* 휴대폰에서는 컬럼을 조금 좁게 */
+/* 휴대폰에서는 한 화면에 컬럼 하나 + 다음 컬럼 살짝 보이게 */
 @media (max-width: 600px) {
   .block-language-tasks .tasks-columns-column {
-    flex-basis: 15.5rem;
+    flex: 0 0 15.5rem;
     min-width: 15.5rem;
     max-width: 15.5rem;
   }
 }
 
 
+/* ---------- 9-1. 칸반 컬럼 제목 한글화 + 순서 정리 (JavaScript 불필요) ----------
+   쿼리에 아래 두 줄을 함께 쓰면 적용됩니다.
+     view columns by status.type   +  group by status.type   → 할 일 / 진행중 / 보류 / 완료
+     view columns by priority      +  group by priority      → 최상 / 높음 / 보통 / 없음 / 낮음 / 최하   */
+.block-language-tasks .tasks-columns-column:has(> ul:is([data-task-group-by="status.type"], [data-task-group-by="priority"])) > h4.tasks-group-heading {
+  display: none;                                   /* 영문 컬럼 제목(TODO 등) 숨김 */
+}
+.block-language-tasks .tasks-columns-column:has(> ul:is([data-task-group-by="status.type"], [data-task-group-by="priority"])) > h5.tasks-group-heading {
+  margin: 10px 2px 10px;
+  font-size: 0;                                    /* 원래 글자 숨기고 아래 ::before 로 한글 제목 */
+  color: var(--text-normal);
+  border-bottom-style: solid;
+}
+.block-language-tasks .tasks-columns-column:has(> ul:is([data-task-group-by="status.type"], [data-task-group-by="priority"])) > h5.tasks-group-heading::before {
+  font-size: var(--font-ui-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.block-language-tasks .tasks-columns-column:has(> ul:is([data-task-group-by="status.type"], [data-task-group-by="priority"])) > h5.tasks-group-heading .tasks-group-count {
+  font-size: var(--tq-small);
+}
+
+/* 상태별 제목 + 순서 */
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="TODO"])        { order: 1; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="IN_PROGRESS"]) { order: 2; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="ON_HOLD"])     { order: 3; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="DONE"])        { order: 4; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="CANCELLED"])   { order: 5; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="TODO"])        > h5.tasks-group-heading::before { content: "📋 할 일"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="IN_PROGRESS"]) > h5.tasks-group-heading::before { content: "🔨 진행중"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="ON_HOLD"])     > h5.tasks-group-heading::before { content: "⏸ 보류"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="DONE"])        > h5.tasks-group-heading::before { content: "✅ 완료"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"] > li[data-task-status-type="CANCELLED"])   > h5.tasks-group-heading::before { content: "🚫 취소"; }
+/* 상태 보드에서는 카드의 진행중/보류 배지가 중복이므로 숨김 */
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="status.type"]) .task-description > span::before {
+  display: none;
+}
+
+/* 우선순위별 제목 */
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="priority"] > li[data-task-priority="highest"]) > h5.tasks-group-heading::before { content: "🔺 최상"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="priority"] > li[data-task-priority="high"])    > h5.tasks-group-heading::before { content: "⏫ 높음"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="priority"] > li[data-task-priority="medium"])  > h5.tasks-group-heading::before { content: "🔼 보통"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="priority"] > li[data-task-priority="normal"])  > h5.tasks-group-heading::before { content: "▫️ 없음"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="priority"] > li[data-task-priority="low"])     > h5.tasks-group-heading::before { content: "🔽 낮음"; }
+.block-language-tasks .tasks-columns-column:has(> ul[data-task-group-by="priority"] > li[data-task-priority="lowest"])  > h5.tasks-group-heading::before { content: "⏬ 최하"; }
+
+
 /* ---------- 10. 작업 개수 표시 ---------- */
-.block-language-tasks .tasks-count {
+.block-language-tasks :is(.tasks-count, .task-count) {
   padding-left: 0;
   margin-top: 4px;
   text-align: right;
@@ -354,16 +423,18 @@
    - 반복·생성일·완료일·취소일 등은 테이블에서 표시하지 않음
    ===================================================================== */
 :is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks {
+  /* 열 폭: 날짜·우선순위 등은 내용 길이만큼, 남는 폭은 할 일(3) : 노트(1) 비율로 */
   --tt-check: 34px;
-  --tt-desc: minmax(11em, 1fr);
-  --tt-prio: 5.2em;
-  --tt-start: 8.6em;
-  --tt-sched: 8.6em;
-  --tt-due: 8.6em;
-  --tt-note: minmax(6em, 11em);
-  --tt-act: 2.2em;
-  --tt-act2: 2.2em;
+  --tt-desc: minmax(12em, 3fr);
+  --tt-prio: max-content;
+  --tt-start: max-content;
+  --tt-sched: max-content;
+  --tt-due: max-content;
+  --tt-note: minmax(7em, 1fr);
+  --tt-act: max-content;
+  --tt-act2: max-content;
   --tt-head-h: 34px;
+  container: tq-table / inline-size;               /* 블록 폭에 따라 좁은 화면 배치로 전환 */
 }
 
 /* 표 틀 */
@@ -446,8 +517,8 @@
 :is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .tasks-list-text > .task-scheduled { grid-column: sched; }
 :is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .tasks-list-text > .task-due       { grid-column: due; }
 :is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .task-extras > .tasks-backlink    { grid-column: note; }
-:is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .task-extras > .tasks-edit        { grid-column: act;  justify-content: center; padding: 7px 0; }
-:is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .task-extras > .tasks-postpone    { grid-column: act2; justify-content: center; padding: 7px 0; }
+:is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .task-extras > .tasks-edit        { grid-column: act;  justify-content: center; padding: 7px 4px 7px 6px; }
+:is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .task-extras > .tasks-postpone    { grid-column: act2; justify-content: center; padding: 7px 10px 7px 4px; }
 
 /* 테이블에 넣지 않는 항목 */
 :is(.tasks-table, .callout[data-callout="tasks-table"]) .block-language-tasks :not(.tasks-columns-column, li) > ul.plugin-tasks-query-result > li > .tasks-list-text > :is(.task-recurring, .task-created, .task-done, .task-cancelled, .task-id, .task-dependsOn, .task-onCompletion, .task-block-link),
