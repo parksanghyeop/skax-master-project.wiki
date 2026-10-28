@@ -1,7 +1,7 @@
 [Windows에서 사내 LiteLLM으로 Claude Code 세팅하기 선택 편.md](https://github.com/user-attachments/files/34054029/Windows.LiteLLM.Claude.Code.md)
 [Windows에서 사내 LiteLLM으로 Claude Code 세팅하기.md](https://github.com/user-attachments/files/34054031/Windows.LiteLLM.Claude.Code.md)
 
-
+```
 # %USERPROFILE%\.claude\hooks\notify.ps1
 # Shows a Windows notification on Claude Code Stop / Notification events.
 # Korean text is stored as Unicode code points so this file stays ASCII-only
@@ -68,3 +68,6 @@ function Show-Balloon([string]$Title, [string]$Body) {
 # Try a toast first; fall back to a tray balloon if it fails
 try { Show-Toast $title $body } catch { Show-Balloon $title $body }
 exit 0
+```
+
+• 토스트 알림은 Windows PowerShell 5.1(powershell.exe)에서 쓸 수 있는 API예요. 
