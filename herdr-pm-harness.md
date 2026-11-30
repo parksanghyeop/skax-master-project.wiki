@@ -1,3 +1,6 @@
+2026-11-30 2.2
+[herdr-crew (2).zip](https://github.com/user-attachments/files/35597605/herdr-crew.2.zip)
+
 2026-11-27 2.1.6
 [herdr-crew (1).zip](https://github.com/user-attachments/files/35489806/herdr-crew.1.zip)
 
